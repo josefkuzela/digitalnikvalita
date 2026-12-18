@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide: Flagged Outlook Email to Planner Task with Power Automate | DigitálníKvalita</title>
+<meta name="description" content="Power Automate solution download and setup guide: turn every flagged Outlook email into a Planner task with assignee, due date and checklist. Episode 03.">
+<meta name="theme-color" content="#F2F2F7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230071E3'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* Světlý design podle zásad iOS: velký titulek, seskupené seznamy na šedém podkladu,
+   přepínače, jemné dělicí čáry. Bez externích fontů a skriptů. */
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --ink:#1C1C1E; --muted:#6C6C70; --sep:#E5E5EA; --fill:#E9E9EE;
+  --blue:#0071E3; --link:#0066CC; --green:#34C759; --ok:#1E7A3A; --nok:#D70015;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1.0625rem;line-height:1.47;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:2px}
+.wrap{max-width:1040px;margin-inline:auto;padding-inline:20px}
+
+/* navigační lišta */
+.bar{position:sticky;top:0;z-index:10;background:rgba(242,242,247,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--sep)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;min-height:56px;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:1.0625rem;letter-spacing:-.01em}
+.brand:hover{text-decoration:none}
+.mark{width:28px;height:28px;border-radius:7px;background:var(--blue);display:grid;place-items:center}
+.mark svg{width:16px;height:16px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;font-size:.9375rem}
+nav a{color:var(--muted)}
+nav a:hover{color:var(--ink);text-decoration:none}
+.lang{display:flex;background:var(--fill);border-radius:8px;padding:2px}
+.lang button{font:inherit;font-size:.8125rem;font-weight:500;min-height:28px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
+@media (max-width:640px){nav a{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px 56px;align-items:center;padding-block:clamp(36px,7vw,88px) clamp(40px,7vw,80px)}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{margin:0 0 12px;font-size:.9375rem;font-weight:600;color:var(--blue)}
+h1{margin:0 0 18px;font-size:clamp(2.5rem,7.4vw,4rem);line-height:1.05;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+.lead{margin:0 0 10px;font-size:1.25rem;line-height:1.4;max-width:30em}
+.sub{margin:0 0 28px;color:var(--muted);max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-size:1.0625rem;font-weight:600;cursor:pointer}
+.btn:hover{text-decoration:none;filter:brightness(1.06)}
+.btn.tint{background:rgba(0,113,227,.1);color:var(--link)}
+
+/* seskupený seznam (iOS grouped list) */
+.group{background:var(--card);border-radius:16px;overflow:hidden;min-width:0}
+.group-title{margin:0 16px 8px;font-size:.8125rem;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.item{padding:16px 20px;position:relative}
+.item+.item::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+
+/* demo */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 16px 12px 20px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.lbl{font-size:1rem;line-height:1.35}
+.state{display:block;margin-top:2px;font-size:.8125rem;font-weight:500}
+.state.ok{color:var(--ok)}
+.state.nok{color:var(--nok)}
+.switch{position:relative;width:51px;height:31px;padding:0;border:0;border-radius:999px;background:#D1D1D6;cursor:pointer;transition:background .2s;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.switch[aria-checked="true"]{background:var(--green)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.score{padding:16px 20px 18px;display:grid;gap:10px;position:relative}
+.score::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.score-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.score-lbl{font-size:.9375rem;color:var(--muted)}
+.score-num{font-size:2.25rem;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:999px;background:var(--fill);overflow:hidden}
+.meter span{display:block;height:100%;border-radius:999px;background:var(--green);transition:width .25s}
+.plan{padding:14px 20px 16px;position:relative;font-size:.9375rem}
+.plan::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.plan h3{margin:0 0 8px;font-size:.8125rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.plan li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--nok);margin-top:7px}
+.plan .none{color:var(--ok)}
+.note{margin:10px 16px 0;font-size:.8125rem;color:var(--muted)}
+
+/* sekce */
+section.s{padding-block:clamp(36px,6vw,72px)}
+h2{margin:0 0 8px;font-size:clamp(1.75rem,4.4vw,2.5rem);line-height:1.1;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+.intro{margin:0 0 28px;color:var(--muted);max-width:40em}
+h3{margin:0 0 4px;font-size:1.1875rem;line-height:1.25;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{padding:3px 10px;border-radius:999px;background:var(--fill);font-size:.8125rem;color:var(--muted)}
+
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.area{background:var(--card);border-radius:16px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
+.tile{width:44px;height:44px;border-radius:10px;display:grid;place-items:center}
+.tile svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t1{background:#007AFF}.t2{background:#34C759}.t3{background:#FF9500}.t4{background:#AF52DE}
+.area p{color:var(--muted)}
+
+.case{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 24px;padding:22px 24px}
+.tag{font-size:.8125rem;font-weight:600;color:var(--blue);padding-top:4px}
+.case p{color:var(--muted);max-width:40em}
+@media (max-width:640px){.case{grid-template-columns:minmax(0,1fr)}.tag{padding-top:0}}
+
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{counter-increment:st;display:grid;grid-template-columns:32px minmax(0,1fr);gap:16px;padding:18px 24px;position:relative}
+.steps li+li::before{content:"";position:absolute;top:0;left:72px;right:0;height:1px;background:var(--sep)}
+.steps li::after{content:counter(st);position:absolute;left:24px;top:20px;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:.9375rem;font-weight:600}
+.steps li>div{grid-column:2}
+.steps p{color:var(--muted);max-width:40em}
+
+.about{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px 48px;align-items:start}
+@media (max-width:820px){.about{grid-template-columns:minmax(0,1fr)}}
+.about .txt p{margin-bottom:14px;max-width:34em}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 16px;padding:14px 20px;position:relative}
+.kv+.kv::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.kv dt{color:var(--muted);font-size:.9375rem}
+.kv dd{margin:0}
+dl{margin:0}
+@media (max-width:480px){.kv{grid-template-columns:minmax(0,1fr)}}
+
+.contact{padding:28px 24px;display:grid;gap:14px;justify-items:start}
+.mail{font-size:clamp(1.25rem,4.8vw,2rem);font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.mail a{color:var(--blue)}
+.contact-note{color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+
+footer{padding-block:20px 48px;font-size:.8125rem;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}
+
+/* demo žádanky */
+.back{font-size:.9375rem}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.steps3 li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--fill);color:var(--muted);font-size:.875rem;font-weight:500}
+.steps3 li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--muted);font-size:.8125rem;flex:none}
+.steps3 li.on{background:var(--blue);color:#fff}
+.steps3 li.on b{color:var(--blue)}
+.steps3 li.done{background:rgba(52,199,89,.16);color:var(--ok)}
+.steps3 li.done b{background:var(--green);color:#fff}
+@media (max-width:560px){.steps3 li{flex-direction:column;gap:4px;font-size:.75rem;padding:8px 4px;text-align:center}}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+.field{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:8px 12px;padding:10px 20px;position:relative}
+.field+.field::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.field label{font-size:1rem}
+.field select,.field input,.field textarea{font:inherit;font-size:1rem;width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--sep);border-radius:10px;background:var(--bg);color:var(--ink)}
+.field textarea{resize:vertical;min-height:64px}
+.info{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;position:relative;font-size:.9375rem;color:var(--muted)}
+.info::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.info b{color:var(--ink);font-variant-numeric:tabular-nums}
+.warn{color:var(--nok)}
+.pad{padding:16px 20px}
+.btn[disabled]{opacity:.45;cursor:default;filter:none}
+.btn.red{background:rgba(215,0,21,.1);color:var(--nok)}
+.btn.green{background:var(--green);color:#fff}
+.mail-card{padding:0}
+.mail-h{padding:14px 20px;font-size:.875rem;color:var(--muted);display:grid;gap:2px}
+.mail-h b{color:var(--ink);font-weight:600}
+.mail-b{padding:6px 20px 16px;position:relative}
+.mail-b::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.mail-b p{margin:10px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:.875rem}
+.tbl th{font-weight:600;text-align:left;padding:10px 12px;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.02em;border-bottom:1px solid var(--sep)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--sep);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.new td{background:rgba(0,113,227,.07)}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600}
+.pill.ok{background:rgba(52,199,89,.16);color:var(--ok)}
+.pill.no{background:rgba(215,0,21,.1);color:var(--nok)}
+.pill.wait{background:var(--fill);color:var(--muted)}
+.hint{margin:12px 16px 0;font-size:.8125rem;color:var(--muted)}
+.empty{padding:28px 20px;color:var(--muted);text-align:center}
+
+code{font-family:var(--mono);font-size:.875em;background:var(--fill);padding:1px 6px;border-radius:6px}
+pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5E5EA;padding:14px 16px;border-radius:12px;overflow-x:auto;margin:10px 0}
+.steps .tbl{margin:10px 0;background:var(--bg);border-radius:10px}
+.steps p{margin:8px 0}
+.muted{color:var(--muted)}
+.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="brand" href="./" aria-label="DigitálníKvalita"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>DigitálníKvalita</span></a>
+  <nav aria-label="Navigation">
+    <a class="back" href="./#ukazky" style="display:inline">‹ Back to demos</a>
+  </nav>
+</div></div>
+
+<main><div class="wrap">
+  <section class="s" style="padding-top:clamp(28px,5vw,56px)">
+    <p class="eyebrow">Guide · Episode 03 · Power Automate</p>
+    <h1 style="font-size:clamp(2rem,5.6vw,3.25rem)">Flagged Email to Planner Task</h1>
+    <p class="intro" style="max-width:40em">Flag an email in Outlook and a Power Automate flow turns it into a <b>Planner task</b>: the subject becomes the title, optional lines in the email set the <b>assignee</b> and the <b>due date</b>, every line starting with a dash becomes a <b>checklist item</b>, and the sender gets a confirmation with a direct link to the task.</p>
+    <div class="cta">
+      <a class="btn" href="downloads/DK-ep03-email-to-planner-EN.zip" download>Download solution (ZIP)</a>
+      <a class="btn tint" href="https://youtu.be/CSpcMwvIW9o" target="_blank" rel="noopener">Watch on YouTube</a>
+      <a class="btn tint" href="navod-ep-02-en.html">Episode 02</a>
+    </div>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <p class="group-title">What you need</p>
+    <div class="group">
+      <div class="item">An <b>Outlook</b> mailbox (Microsoft 365). The flow watches the mailbox of the account whose connection it uses.</div>
+      <div class="item">A <b>Planner</b> plan with a bucket for new tasks, e.g. plan <i>DK Lab Tasks</i>, bucket <i>Inbox</i>. You can pin it as a tab in a Teams channel.</div>
+      <div class="item"><b>Power Automate</b> with standard connectors (Office 365 Outlook, Office 365 Users, Planner, Content Conversion). No premium licence needed.</div>
+      <div class="item">A Power Platform environment where you can <b>import a solution</b> (requires Dataverse). If import is not possible, build the flow by hand following the video.</div>
+    </div>
+    <p class="note">The solution is a demo with fictional data. Test it and adjust it to your process before using it in production.</p>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <p class="group-title">The email is the note</p>
+    <div class="group pad">
+      <p>Subject = task title. All extra lines are optional:</p>
+<pre class="code">Assignee: name.surname@yourcompany.com
+Due: 2026-12-28
+- Order replacement guard from maintenance stock
+- Lock out line 3 and install the new guard
+- Record the change in the maintenance log</pre>
+      <p class="muted">No <code>Assignee:</code> line → the task goes to the mailbox owner. No <code>Due:</code> line → due date is today + 7 days. No dash lines → no checklist. Date format <code>yyyy-MM-dd</code>.</p>
+    </div>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <p class="group-title">How it works</p>
+    <ol class="steps group">
+      <li><div><h3>When an email is flagged (V3)</h3><p>Office 365 Outlook trigger, folder Inbox. A <b>trigger condition</b> (Settings → Trigger conditions) skips the flow’s own confirmation emails, so it can never loop:</p>
+<pre class="code">@not(startsWith(triggerOutputs()?['body/subject'], 'Task created:'))</pre></div></li>
+      <li><div><h3>Html to text → Body text → Lines</h3><p>Content Conversion turns the HTML email into plain text. Compose <i>Lines</i> splits it by line break:</p>
+<pre class="code">split(outputs('Body_text'), decodeUriComponent('%0A'))</pre>
+      <p>Three <b>Filter array</b> actions keep the lines that start with <code>Assignee:</code>, <code>Due:</code> and <code>- </code> (condition <code>startsWith(trim(item()), '…')</code>).</p></div></li>
+      <li><div><h3>Fallbacks</h3><p><b>Assignee</b>: the address from the email, otherwise the mailbox owner (Get my profile). <b>Get user profile (V2)</b> turns it into a user ID for Planner.</p>
+<pre class="code">if(empty(body('Assignee_line')), outputs('Get_my_profile_(V2)')?['body/userPrincipalName'], trim(replace(first(body('Assignee_line')), 'Assignee:', '')))</pre>
+      <p><b>Due date</b>: the date from the email, otherwise today + 7 days.</p>
+<pre class="code">if(empty(body('Due_line')), addDays(utcNow(), 7, 'yyyy-MM-dd'), formatDateTime(trim(replace(first(body('Due_line')), 'Due:', '')), 'yyyy-MM-dd'))</pre></div></li>
+      <li><div><h3>Create a task → Select → Update task details</h3><p><b>Create a task</b> in your plan and bucket, title = subject, due date and assigned user. <b>Select</b> turns each dash line into a checklist item, <b>Update task details</b> adds the checklist and the whole email as the description.</p>
+<pre class="code">{ "id": "@{guid()}", "title": "@{trim(substring(trim(item()), 2))}", "isChecked": false }</pre></div></li>
+      <li><div><h3>Send an email (V2)</h3><p>Confirmation to the sender: <i>Task created: &lt;subject&gt;</i> with assignee, due date, number of checklist items and an <b>Open task</b> link. Retry policy is <b>None</b>, so a temporary error never sends the same email twice.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <h2>Setup</h2>
+    <p class="intro">Allow about 15 minutes.</p>
+    <ol class="steps group">
+      <li><div>
+        <h3>Prepare Planner</h3>
+        <p>Create a plan (or use an existing one) and a bucket for new tasks, e.g. <i>Inbox</i>.</p>
+      </div></li>
+      <li><div>
+        <h3>Import the solution</h3>
+        <p>In Power Automate: <i>Solutions → Import solution → Browse</i>, select the downloaded ZIP and click <i>Next</i>. In <b>Connection references</b> select or create connections for <b>Office 365 Outlook</b>, <b>Office 365 Users</b>, <b>Planner</b> and <b>Content Conversion</b>, then finish the import. The flow <code>DK_Email_to_Planner_EN</code> is <b>off</b> after import.</p>
+      </div></li>
+      <li><div>
+        <h3>Select your plan and bucket</h3>
+        <p>Open the flow → <i>Edit</i> → <b>Create a task</b>. Replace the placeholders <code>SELECT_GROUP</code>, <code>SELECT_PLAN</code> and <code>SELECT_BUCKET</code> with your group, plan and bucket. Check that the trigger folder is <i>Inbox</i>.</p>
+      </div></li>
+      <li><div>
+        <h3>Save and turn on</h3>
+        <p><i>Save</i> → Flow checker should show 0 errors → <i>Turn on</i>. Wait about a minute before the first test.</p>
+      </div></li>
+      <li><div>
+        <h3>Test</h3>
+        <p>Send yourself an email with the lines above and flag it. Within about a minute the task is in Planner and you get the confirmation. Then flag a plain email without extra lines: it gets the defaults (owner, today + 7 days).</p>
+      </div></li>
+    </ol>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <h2>Troubleshooting</h2>
+    <div class="group">
+      <div class="item"><b>Nothing happens after flagging.</b><br><span class="muted">The flow must be on and the email must be in the watched folder of the connection’s mailbox. The trigger checks about once a minute.</span></div>
+      <div class="item"><b>Only part of a checklist item or the assignee address is used.</b><br><span class="muted">Html to text wraps lines at about 80 characters. Keep the <code>Assignee:</code>, <code>Due:</code> and dash lines short (under ~75 characters).</span></div>
+      <div class="item"><b>The run fails at Get user profile.</b><br><span class="muted">The address after <code>Assignee:</code> is not a user in your organization. Use a work account (UPN).</span></div>
+      <div class="item"><b>The run fails at Due date.</b><br><span class="muted">Write the date as <code>yyyy-MM-dd</code>, e.g. 2026-12-28.</span></div>
+      <div class="item"><b>Import fails with an error about Dataverse or solutions.</b><br><span class="muted">The environment has no Dataverse. Use another environment, or build the flow by hand following the video.</span></div>
+    </div>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <div class="group pad">
+      <h3>Want a similar solution tailored to you?</h3>
+      <p class="muted" style="margin:6px 0 14px">I design and deploy Microsoft 365 automations for manufacturing and quality: request forms, audits, action plans, shift reports.</p>
+      <a class="btn" href="./#kontakt">Contact</a>
+    </div>
+  </section>
+</div></main>
+
+
+<footer><div class="wrap"><span>© 2026 Josef Kužela</span><span><a href="https://www.youtube.com/@DigitalniKvalita" target="_blank" rel="noopener">YouTube @DigitalniKvalita</a></span><span>This site uses no cookies or third-party services.</span></div></footer>
+</body>
+</html>
