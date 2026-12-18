@@ -199,7 +199,7 @@ pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5
     <h1 style="font-size:clamp(2rem,5.6vw,3.25rem)">Flagged Email to Planner Task</h1>
     <p class="intro" style="max-width:40em">Flag an email in Outlook and a Power Automate flow turns it into a <b>Planner task</b>: the subject becomes the title, optional lines in the email set the <b>assignee</b> and the <b>due date</b>, every line starting with a dash becomes a <b>checklist item</b>, and the sender gets a confirmation with a direct link to the task.</p>
     <div class="cta">
-      <a class="btn" href="downloads/DK-ep03-email-to-planner-EN.zip" download>Download solution (ZIP)</a>
+      <a class="btn" href="downloads/DK-ep03-email-to-planner-EN.zip" download>Download solution (ZIP, 4 kB)</a>
       <a class="btn tint" href="https://youtu.be/CSpcMwvIW9o" target="_blank" rel="noopener">Watch on YouTube</a>
       <a class="btn tint" href="navod-ep-02-en.html">Episode 02</a>
     </div>
@@ -257,15 +257,15 @@ Due: 2026-12-28
       </div></li>
       <li><div>
         <h3>Import the solution</h3>
-        <p>In Power Automate: <i>Solutions → Import solution → Browse</i>, select the downloaded ZIP and click <i>Next</i>. In <b>Connection references</b> select or create connections for <b>Office 365 Outlook</b>, <b>Office 365 Users</b>, <b>Planner</b> and <b>Content Conversion</b>, then finish the import. The flow <code>DK_Email_to_Planner_EN</code> is <b>off</b> after import.</p>
+        <p>In Power Automate: <i>Solutions → Import solution → Browse</i>, select the downloaded ZIP and click <i>Next</i>. In <b>Connection references</b> select or create a connection for each reference: <i>E2P - Office 365 Outlook</i>, <i>E2P - Office 365 Users</i>, <i>E2P - Planner</i> and <i>E2P - Content Conversion</i>. Use the account whose mailbox the flow should watch, then finish the import. The flow <code>DK_Email_to_Planner_EN</code> is <b>off</b> after import.</p>
       </div></li>
       <li><div>
         <h3>Select your plan and bucket</h3>
-        <p>Open the flow → <i>Edit</i> → <b>Create a task</b>. Replace the placeholders <code>SELECT_GROUP</code>, <code>SELECT_PLAN</code> and <code>SELECT_BUCKET</code> with your group, plan and bucket. Check that the trigger folder is <i>Inbox</i>.</p>
+        <p>Open the flow → <i>Edit</i> → <b>Create a task</b>. Replace the placeholders in this order: <b>Group Id</b> (<code>SELECT_GROUP</code>), <b>Plan Id</b> (<code>SELECT_PLAN</code>), <b>Bucket Id</b> (<code>SELECT_BUCKET</code>). Leave Title, Due Date and Assigned User Ids as they are. Check that the trigger folder is <i>Inbox</i>.</p>
       </div></li>
       <li><div>
         <h3>Save and turn on</h3>
-        <p><i>Save</i> → Flow checker should show 0 errors → <i>Turn on</i>. Wait about a minute before the first test.</p>
+        <p><i>Save</i> → Flow checker should show 0 errors → <i>Turn on</i>. Wait about a minute: the trigger checks the mailbox once a minute and first records a starting point, so emails flagged before that are ignored.</p>
       </div></li>
       <li><div>
         <h3>Test</h3>
