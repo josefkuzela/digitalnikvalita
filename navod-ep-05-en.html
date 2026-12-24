@@ -274,7 +274,8 @@ pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5
       <li><div><h3>Check the team</h3><p>Two <b>Filter array</b> actions and a <b>Select</b> list approved requests of colleagues with the same supervisor on the same dates. The approver sees them; they do not block the request.</p></div></li>
       <li><div><h3>Enough days</h3><p>For Vacation, the remaining balance must cover the working days. If it does not, the status changes to <i>Not enough days</i>, the employee gets an email and no approval is sent. A request with 0 working days ends the same way.</p></div></li>
       <li><div><h3>Start and wait for an approval</h3><p>The approver decides in the email, in Teams or in Power Automate and can add a comment:</p>
-<pre class="code">coalesce(first(outputs('Start_and_wait_for_an_approval')?['body/responses'])?['comments'],'')</pre></div></li>
+<pre class="code">coalesce(first(outputs('Start_and_wait_for_an_approval')?['body/responses'])?['comments'],'')</pre>
+<img src="img/ep05-approval-email.png" width="642" height="489" loading="lazy" alt="Approval email in Outlook with the leave type, dates, working days, remaining vacation, team overlaps and the buttons Approve and Reject" style="display:block;max-width:100%;height:auto;margin:12px 0 0;border:1px solid var(--sep);border-radius:12px"><p class="muted" style="font-size:.875rem">The approval email in Outlook, before a decision.</p></div></li>
       <li><div><h3>Approved or rejected</h3><p>Approved: the flow updates the list and the balance, emails the employee and creates an Outlook event (a half day blocks 8:00–11:45). Rejected: the list is updated and the employee gets an email with the comment.</p></div></li>
       <li><div><h3>Excel calendar and Office Script</h3><p>The decision is written to the Requests table. Formulas in the Calendar sheet show a code for each day: V, T, D or O, with a question mark while the request is waiting. The script then rebuilds the comments.</p></div></li>
     </ol>
@@ -289,7 +290,8 @@ pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5
       <li><div><h3>Create both lists</h3><p>Create <b>Leave Requests</b> and <b>Leave Balances</b> with the columns above. Add one balance item per employee.</p></div></li>
       <li><div><h3>Create the form</h3><p>Six questions: <b>Employee</b> (choice), <b>Type</b> (choice), <b>Range</b> (choice), <b>From</b> (date), <b>To</b> (date), <b>Note</b> (text, optional). The choices must match the lists exactly. In the form settings allow only people in your organization and keep <i>Record name</i> on, because the flow takes the email address from the response.</p></div></li>
       <li><div><h3>Import the solution</h3><p>In Power Automate: <i>Solutions → Import solution → Browse</i>, select <code>DKLeaveApprovalEN.zip</code> from the <code>solution</code> folder. In <b>Connection references</b> select or create a connection for <i>Leave - Microsoft Forms</i>, <i>Leave - SharePoint</i>, <i>Leave - Excel Online (Business)</i>, <i>Leave - Approvals</i> and <i>Leave - Office 365 Outlook</i>. Both flows are <b>off</b> after import.</p></div></li>
-      <li><div><h3>Set up DK_Leave_Intake_EN</h3><p>Pick your form in the trigger and in <i>Get response details</i> (<code>SELECT_FORM</code>). In <i>Create item</i> pick your site and Leave Requests, then replace the placeholders with answers from <i>Get response details</i>:</p>
+      <li><div><h3>Switch to the classic designer</h3><p>Open each flow → <i>Edit</i> and turn <b>off</b> the <b>New designer</b> switch at the top right, <b>before you change anything</b>. When you pick a list in the new designer, it clears the filled-in fields and puts in default values without a warning. The classic designer keeps them.</p></div></li>
+      <li><div><h3>Set up DK_Leave_Intake_EN</h3><p>Pick your form in the trigger and in <i>Get response details</i> (<code>SELECT_FORM</code>). In <i>Create item</i> pick your site and Leave Requests. Then replace each <code>body/QUESTION…</code> token: click its <b>×</b> and pick the answer from <i>Dynamic content → Get response details</i>. Title is <code>Type - Employee</code>; Status stays <code>New</code> and Source stays <code>Forms</code>. Save the flow.</p>
     <div class="scroll">
       <table class="tbl">
         <thead><tr><th>Placeholder</th><th>Form question</th><th>List column</th></tr></thead>
@@ -304,7 +306,7 @@ pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5
       </table>
     </div>
 </div></li>
-      <li><div><h3>Set up DK_Leave_Approval_EN</h3><p>Replace every <code>SELECT_…</code> value. Keep the action names; the expressions refer to them. The designer may clear other fields when you change a list, file or table: check them after each change and use the <a href="#mapping">field mapping</a> below if something is missing.</p>
+      <li><div><h3>Set up DK_Leave_Approval_EN</h3><p>Replace every <code>SELECT_…</code> value. Click the <b>×</b> next to the placeholder and pick your value from the list. Keep the action names; the expressions refer to them. If a field was cleared, use the <a href="#mapping">field mapping</a> below.</p>
     <div class="scroll">
       <table class="tbl">
         <thead><tr><th>Placeholder</th><th>What to pick</th><th>Where</th></tr></thead>
@@ -319,7 +321,7 @@ pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5
         </tbody>
       </table>
     </div>
-<p>In <i>Start and wait for an approval</i>, replace the <code>YOURTENANT</code> link with the address of your workbook. If you change the time zone, change <code>Central Europe Standard Time</code> in the expressions and the time zone in <i>Create event (V4)</i>.</p></div></li>
+<p>Until you pick a valid site or file, the action shows a red error. That is expected. Some fields may show dark tokens without text; <i>Peek code</i> in the action menu shows that the value is still there.</p><p>In <i>Start and wait for an approval</i>, replace the <code>YOURTENANT</code> link with the address of your workbook. If you change the time zone, change <code>Central Europe Standard Time</code> in the expressions and the time zone in <i>Create event (V4)</i>.</p></div></li>
       <li><div><h3>Save, test, turn on</h3><p>Save both flows; Flow checker should show 0 errors. It does <b>not</b> report a forgotten <code>SELECT_…</code> or <code>QUESTION_…</code>, so go through the tables once more. Close the workbook, turn on both flows and send a request from the form. The main flow checks the list every 5 minutes. Then try a rejected request, a half day and a request longer than the balance.</p></div></li>
       <li><div><h3>Clean up the samples</h3><p>Rows <code>DEMO-1</code> to <code>DEMO-6</code> in the Requests sheet are examples. Delete them when you start for real, but keep at least one row until your first request is in, so the formulas stay in the table.</p></div></li>
     </ol>
@@ -327,7 +329,7 @@ pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5
 
   <section class="s" id="mapping" style="padding-top:0">
     <h2>Field mapping</h2>
-    <p class="intro">Only needed if the designer clears a field. Tip: copy the longer expressions to a text file before you edit an action.</p>
+    <p class="intro">Only needed if a field was cleared. Tip: copy the longer expressions to a text file before you edit an action.</p>
     <div class="group scroll">
       <table class="tbl">
         <thead><tr><th>Action</th><th>Field</th><th>Value</th></tr></thead>
@@ -343,6 +345,9 @@ pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5
           <tr><td>Get a row - Employee</td><td>Key column <code>Name</code></td><td>Employee from the trigger</td></tr>
           <tr><td>Update item (Leave Requests)</td><td>Id, Title, Employee</td><td>Always from the trigger</td></tr>
           <tr><td>Update item - Working days</td><td>WorkingDays</td><td><code>float(outputs('Get_a_row_-_Working_days')?['body/Working days'])</code></td></tr>
+          <tr><td>Update item - Waiting for approval</td><td>Status, Approver</td><td><code>Waiting for approval</code>, name of the supervisor or deputy</td></tr>
+          <tr><td>Update item - Approved / Rejected</td><td>Status, Approver, ApproverComment</td><td><code>Approved</code> or <code>Rejected</code>, the name, the comment expression</td></tr>
+          <tr><td>Update item - Not enough days</td><td>Status</td><td><code>Not enough days</code></td></tr>
         </tbody>
       </table>
     </div>
@@ -351,6 +356,7 @@ pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5
   <section class="s" style="padding-top:0">
     <h2>Troubleshooting</h2>
     <div class="group">
+      <div class="item"><b>Every request is saved as Vacation, Full day, Manual.</b><br><span class="muted">The new designer replaced the field mapping with default values. Import the solution again, switch to the classic designer and repeat the setup.</span></div>
       <div class="item"><b>Get a row - Employee fails.</b><br><span class="muted">The name in the request is not in the Employees sheet. The name must be the same in the form, in Leave Balances and in Employees.</span></div>
       <div class="item"><b>Working days are empty or the flow fails on float().</b><br><span class="muted">Excel had not calculated yet. Extend the <b>Delay</b> to 10–15 seconds.</span></div>
       <div class="item"><b>An Excel action reports that the file is locked.</b><br><span class="muted">Someone has the workbook open in the desktop app. Close it, or open it in Excel for the web.</span></div>
