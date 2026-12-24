@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide: Microsoft Forms to Excel with Approval – Leave Requests in Power Automate | DigitálníKvalita</title>
+<meta name="description" content="Power Automate solution, Excel workbook and Office Script to download: leave requests from Microsoft Forms, one approval, working days without holidays and a team calendar in Excel. Episode 05.">
+<meta name="theme-color" content="#F2F2F7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230071E3'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* Světlý design podle zásad iOS: velký titulek, seskupené seznamy na šedém podkladu,
+   přepínače, jemné dělicí čáry. Bez externích fontů a skriptů. */
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --ink:#1C1C1E; --muted:#6C6C70; --sep:#E5E5EA; --fill:#E9E9EE;
+  --blue:#0071E3; --link:#0066CC; --green:#34C759; --ok:#1E7A3A; --nok:#D70015;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1.0625rem;line-height:1.47;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:2px}
+.wrap{max-width:1040px;margin-inline:auto;padding-inline:20px}
+
+/* navigační lišta */
+.bar{position:sticky;top:0;z-index:10;background:rgba(242,242,247,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--sep)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;min-height:56px;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:1.0625rem;letter-spacing:-.01em}
+.brand:hover{text-decoration:none}
+.mark{width:28px;height:28px;border-radius:7px;background:var(--blue);display:grid;place-items:center}
+.mark svg{width:16px;height:16px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;font-size:.9375rem}
+nav a{color:var(--muted)}
+nav a:hover{color:var(--ink);text-decoration:none}
+.lang{display:flex;background:var(--fill);border-radius:8px;padding:2px}
+.lang button{font:inherit;font-size:.8125rem;font-weight:500;min-height:28px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
+@media (max-width:640px){nav a{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px 56px;align-items:center;padding-block:clamp(36px,7vw,88px) clamp(40px,7vw,80px)}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{margin:0 0 12px;font-size:.9375rem;font-weight:600;color:var(--blue)}
+h1{margin:0 0 18px;font-size:clamp(2.5rem,7.4vw,4rem);line-height:1.05;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+.lead{margin:0 0 10px;font-size:1.25rem;line-height:1.4;max-width:30em}
+.sub{margin:0 0 28px;color:var(--muted);max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-size:1.0625rem;font-weight:600;cursor:pointer}
+.btn:hover{text-decoration:none;filter:brightness(1.06)}
+.btn.tint{background:rgba(0,113,227,.1);color:var(--link)}
+
+/* seskupený seznam (iOS grouped list) */
+.group{background:var(--card);border-radius:16px;overflow:hidden;min-width:0}
+.group-title{margin:0 16px 8px;font-size:.8125rem;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.item{padding:16px 20px;position:relative}
+.item+.item::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+
+/* demo */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 16px 12px 20px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.lbl{font-size:1rem;line-height:1.35}
+.state{display:block;margin-top:2px;font-size:.8125rem;font-weight:500}
+.state.ok{color:var(--ok)}
+.state.nok{color:var(--nok)}
+.switch{position:relative;width:51px;height:31px;padding:0;border:0;border-radius:999px;background:#D1D1D6;cursor:pointer;transition:background .2s;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.switch[aria-checked="true"]{background:var(--green)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.score{padding:16px 20px 18px;display:grid;gap:10px;position:relative}
+.score::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.score-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.score-lbl{font-size:.9375rem;color:var(--muted)}
+.score-num{font-size:2.25rem;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:999px;background:var(--fill);overflow:hidden}
+.meter span{display:block;height:100%;border-radius:999px;background:var(--green);transition:width .25s}
+.plan{padding:14px 20px 16px;position:relative;font-size:.9375rem}
+.plan::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.plan h3{margin:0 0 8px;font-size:.8125rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.plan li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--nok);margin-top:7px}
+.plan .none{color:var(--ok)}
+.note{margin:10px 16px 0;font-size:.8125rem;color:var(--muted)}
+
+/* sekce */
+section.s{padding-block:clamp(36px,6vw,72px)}
+h2{margin:0 0 8px;font-size:clamp(1.75rem,4.4vw,2.5rem);line-height:1.1;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+.intro{margin:0 0 28px;color:var(--muted);max-width:40em}
+h3{margin:0 0 4px;font-size:1.1875rem;line-height:1.25;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{padding:3px 10px;border-radius:999px;background:var(--fill);font-size:.8125rem;color:var(--muted)}
+
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.area{background:var(--card);border-radius:16px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
+.tile{width:44px;height:44px;border-radius:10px;display:grid;place-items:center}
+.tile svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t1{background:#007AFF}.t2{background:#34C759}.t3{background:#FF9500}.t4{background:#AF52DE}
+.area p{color:var(--muted)}
+
+.case{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 24px;padding:22px 24px}
+.tag{font-size:.8125rem;font-weight:600;color:var(--blue);padding-top:4px}
+.case p{color:var(--muted);max-width:40em}
+@media (max-width:640px){.case{grid-template-columns:minmax(0,1fr)}.tag{padding-top:0}}
+
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{counter-increment:st;display:grid;grid-template-columns:32px minmax(0,1fr);gap:16px;padding:18px 24px;position:relative}
+.steps li+li::before{content:"";position:absolute;top:0;left:72px;right:0;height:1px;background:var(--sep)}
+.steps li::after{content:counter(st);position:absolute;left:24px;top:20px;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:.9375rem;font-weight:600}
+.steps li>div{grid-column:2}
+.steps p{color:var(--muted);max-width:40em}
+
+.about{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px 48px;align-items:start}
+@media (max-width:820px){.about{grid-template-columns:minmax(0,1fr)}}
+.about .txt p{margin-bottom:14px;max-width:34em}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 16px;padding:14px 20px;position:relative}
+.kv+.kv::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.kv dt{color:var(--muted);font-size:.9375rem}
+.kv dd{margin:0}
+dl{margin:0}
+@media (max-width:480px){.kv{grid-template-columns:minmax(0,1fr)}}
+
+.contact{padding:28px 24px;display:grid;gap:14px;justify-items:start}
+.mail{font-size:clamp(1.25rem,4.8vw,2rem);font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.mail a{color:var(--blue)}
+.contact-note{color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+
+footer{padding-block:20px 48px;font-size:.8125rem;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}
+
+/* demo žádanky */
+.back{font-size:.9375rem}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.steps3 li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--fill);color:var(--muted);font-size:.875rem;font-weight:500}
+.steps3 li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--muted);font-size:.8125rem;flex:none}
+.steps3 li.on{background:var(--blue);color:#fff}
+.steps3 li.on b{color:var(--blue)}
+.steps3 li.done{background:rgba(52,199,89,.16);color:var(--ok)}
+.steps3 li.done b{background:var(--green);color:#fff}
+@media (max-width:560px){.steps3 li{flex-direction:column;gap:4px;font-size:.75rem;padding:8px 4px;text-align:center}}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+.field{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:8px 12px;padding:10px 20px;position:relative}
+.field+.field::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.field label{font-size:1rem}
+.field select,.field input,.field textarea{font:inherit;font-size:1rem;width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--sep);border-radius:10px;background:var(--bg);color:var(--ink)}
+.field textarea{resize:vertical;min-height:64px}
+.info{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;position:relative;font-size:.9375rem;color:var(--muted)}
+.info::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.info b{color:var(--ink);font-variant-numeric:tabular-nums}
+.warn{color:var(--nok)}
+.pad{padding:16px 20px}
+.btn[disabled]{opacity:.45;cursor:default;filter:none}
+.btn.red{background:rgba(215,0,21,.1);color:var(--nok)}
+.btn.green{background:var(--green);color:#fff}
+.mail-card{padding:0}
+.mail-h{padding:14px 20px;font-size:.875rem;color:var(--muted);display:grid;gap:2px}
+.mail-h b{color:var(--ink);font-weight:600}
+.mail-b{padding:6px 20px 16px;position:relative}
+.mail-b::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.mail-b p{margin:10px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:.875rem}
+.tbl th{font-weight:600;text-align:left;padding:10px 12px;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.02em;border-bottom:1px solid var(--sep)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--sep);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.new td{background:rgba(0,113,227,.07)}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600}
+.pill.ok{background:rgba(52,199,89,.16);color:var(--ok)}
+.pill.no{background:rgba(215,0,21,.1);color:var(--nok)}
+.pill.wait{background:var(--fill);color:var(--muted)}
+.hint{margin:12px 16px 0;font-size:.8125rem;color:var(--muted)}
+.empty{padding:28px 20px;color:var(--muted);text-align:center}
+
+code{font-family:var(--mono);font-size:.875em;background:var(--fill);padding:1px 6px;border-radius:6px}
+pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5E5EA;padding:14px 16px;border-radius:12px;overflow-x:auto;margin:10px 0}
+.steps .tbl{margin:10px 0;background:var(--bg);border-radius:10px}
+.steps p{margin:8px 0}
+.muted{color:var(--muted)}
+.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="brand" href="./" aria-label="DigitálníKvalita"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>DigitálníKvalita</span></a>
+  <nav aria-label="Navigation">
+    <a class="back" href="./#ukazky" style="display:inline">‹ Back to demos</a>
+  </nav>
+</div></div>
+
+<main><div class="wrap">
+  <section class="s" style="padding-top:clamp(28px,5vw,56px)">
+    <p class="eyebrow">Guide · Episode 05 · Power Automate</p>
+    <h1 style="font-size:clamp(2rem,5.6vw,3.25rem)">Forms to Excel with Approval</h1>
+    <p class="intro" style="max-width:40em">A leave request comes in from <b>Microsoft Forms</b> or straight from a <b>SharePoint list</b>. Power Automate adds it to an Excel table, counts the working days, checks the vacation balance and the team, and sends <b>one approval</b> to the supervisor or the deputy. The team calendar in <b>Excel</b> fills itself in.</p>
+    <div class="cta">
+      <a class="btn" href="downloads/DK-ep05-forms-to-excel-approval-EN.zip" download>Download package (ZIP, 41 kB)</a>
+      <a class="btn tint" href="https://youtu.be/8Hb7IQwF90s" target="_blank" rel="noopener">Watch on YouTube</a>
+      <a class="btn tint" href="navod-ep-04-en.html">Episode 04</a>
+    </div>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <p class="group-title">What is in the package</p>
+    <div class="group">
+      <div class="item"><code>solution/DKLeaveApprovalEN.zip</code> – the solution with two flows. Import this file as it is.</div>
+      <div class="item"><code>Leave_Planner_EN.xlsx</code> – workbook with the sheets Calendar, Requests, Employees and Lookups.</div>
+      <div class="item"><code>Update leave calendar comments.ts</code> – Office Script that adds comments to the calendar.</div>
+      <div class="item"><code>README.txt</code> – short setup steps.</div>
+    </div>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <p class="group-title">What you need</p>
+    <div class="group">
+      <div class="item"><b>Microsoft Forms</b>, a <b>SharePoint</b> site, <b>Excel for the web</b> and an <b>Outlook</b> mailbox.</div>
+      <div class="item"><b>Power Automate</b> with standard connectors (Microsoft Forms, SharePoint, Excel Online (Business), Approvals, Office 365 Outlook). No premium connector is used.</div>
+      <div class="item"><b>Office Scripts</b>: the <i>Automate</i> tab must be visible in Excel for the web. Without it, delete the last action; everything except the calendar comments still works.</div>
+      <div class="item">A Power Platform environment where you can <b>import a solution</b> (requires Dataverse).</div>
+    </div>
+    <p class="note">The solution is a demo with fictional data. Test it and adjust it to your process before using it in production.</p>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <p class="group-title">List 1: Leave Requests</p>
+    <div class="group scroll">
+      <table class="tbl">
+        <thead><tr><th>Internal name</th><th>Type</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td><code>Title</code></td><td>Single line of text</td><td>Filled by the intake flow: type and employee</td></tr>
+          <tr><td><code>Employee</code></td><td>Single line of text</td><td>Name, same as in the Employees sheet</td></tr>
+          <tr><td><code>EmployeeEmail</code></td><td>Single line of text</td><td>Emails and the calendar invitation</td></tr>
+          <tr><td><code>LeaveType</code></td><td>Choice: <i>Vacation, Time bank, Doctor, Other</i></td><td>Only Vacation lowers the balance</td></tr>
+          <tr><td><code>LeaveRange</code></td><td>Choice: <i>Full day, Half day</i></td><td>Working days, event length</td></tr>
+          <tr><td><code>StartDate</code>, <code>EndDate</code></td><td>Date and time, date only</td><td>Dates</td></tr>
+          <tr><td><code>WorkingDays</code></td><td>Number</td><td>Written by the flow</td></tr>
+          <tr><td><code>Status</code></td><td>Choice: <i>New, Waiting for approval, Approved, Rejected, Not enough days</i></td><td>Written by the flow</td></tr>
+          <tr><td><code>Note</code></td><td>Text</td><td>Note from the employee</td></tr>
+          <tr><td><code>Approver</code>, <code>ApproverComment</code></td><td>Text</td><td>Written by the flow</td></tr>
+          <tr><td><code>Source</code></td><td>Choice: <i>Forms, Email, Manual</i></td><td>Where the request came from</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="group-title" style="margin-top:28px">List 2: Leave Balances</p>
+    <div class="group scroll">
+      <table class="tbl">
+        <thead><tr><th>Internal name</th><th>Type</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td><code>Title</code></td><td>Single line of text</td><td>Employee name</td></tr>
+          <tr><td><code>EmployeeEmail</code></td><td>Single line of text</td><td>Information only</td></tr>
+          <tr><td><code>Entitlement</code>, <code>Used</code></td><td>Number</td><td>Days per year, days taken (enter 0, do not leave it empty)</td></tr>
+          <tr><td><code>Remaining</code></td><td>Calculated, number: <code>=[Entitlement]-[Used]</code></td><td>Balance check</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">The flows use <b>internal</b> column names, which are fixed when a column is created. Create the columns without spaces and rename them afterwards.</p>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <p class="group-title">How it works</p>
+    <ol class="steps group">
+      <li><div><h3>Intake flow</h3><p><i>When a new response is submitted</i> → <i>Get response details</i> → <i>Create item</i> in Leave Requests with status New. You can also add an item to the list by hand; the rest is the same.</p></div></li>
+      <li><div><h3>Add a row, wait, read it back</h3><p>The main flow starts when an item is created and adds a row with the key <code>SP-&lt;item ID&gt;</code>. Excel counts the working days without weekends and holidays. After a 5-second <b>Delay</b> the flow reads the result.</p>
+<pre class="code">=IF(Range="Half day",0.5,1)*NETWORKDAYS(StartDate,EndDate,Holidays)</pre></div></li>
+      <li><div><h3>Pick the approver</h3><p>The employee’s row in the Employees sheet holds the supervisor and the deputy. If <i>Deputy active</i> is Yes, the request goes to the deputy, never to both:</p>
+<pre class="code">if(equals(outputs('Get_a_row_-_Employee')?['body/Deputy active'],'Yes'),
+   outputs('Get_a_row_-_Employee')?['body/Deputy email'],
+   outputs('Get_a_row_-_Employee')?['body/Supervisor email'])</pre></div></li>
+      <li><div><h3>Check the team</h3><p>Two <b>Filter array</b> actions and a <b>Select</b> list approved requests of colleagues with the same supervisor on the same dates. The approver sees them; they do not block the request.</p></div></li>
+      <li><div><h3>Enough days</h3><p>For Vacation, the remaining balance must cover the working days. If it does not, the status changes to <i>Not enough days</i>, the employee gets an email and no approval is sent. A request with 0 working days ends the same way.</p></div></li>
+      <li><div><h3>Start and wait for an approval</h3><p>The approver decides in the email, in Teams or in Power Automate and can add a comment:</p>
+<pre class="code">coalesce(first(outputs('Start_and_wait_for_an_approval')?['body/responses'])?['comments'],'')</pre></div></li>
+      <li><div><h3>Approved or rejected</h3><p>Approved: the flow updates the list and the balance, emails the employee and creates an Outlook event (a half day blocks 8:00–11:45). Rejected: the list is updated and the employee gets an email with the comment.</p></div></li>
+      <li><div><h3>Excel calendar and Office Script</h3><p>The decision is written to the Requests table. Formulas in the Calendar sheet show a code for each day: V, T, D or O, with a question mark while the request is waiting. The script then rebuilds the comments.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <h2>Setup</h2>
+    <p class="intro">Follow the order below. Start with one or two test employees.</p>
+    <ol class="steps group">
+      <li><div><h3>Upload the workbook</h3><p>Unzip the package and upload <code>Leave_Planner_EN.xlsx</code> to a SharePoint document library. In <b>Employees</b>, replace the names and every <code>name@yourcompany.com</code>. In <b>Lookups</b>, replace the holidays; the sample dates are Czech.</p></div></li>
+      <li><div><h3>Create the Office Script</h3><p>Open the workbook in Excel for the web → <i>Automate → New script</i>. Delete the sample code, paste the content of the <code>.ts</code> file and save it as <code>Update leave calendar comments</code>.</p></div></li>
+      <li><div><h3>Create both lists</h3><p>Create <b>Leave Requests</b> and <b>Leave Balances</b> with the columns above. Add one balance item per employee.</p></div></li>
+      <li><div><h3>Create the form</h3><p>Six questions: <b>Employee</b> (choice), <b>Type</b> (choice), <b>Range</b> (choice), <b>From</b> (date), <b>To</b> (date), <b>Note</b> (text, optional). The choices must match the lists exactly. In the form settings allow only people in your organization and keep <i>Record name</i> on, because the flow takes the email address from the response.</p></div></li>
+      <li><div><h3>Import the solution</h3><p>In Power Automate: <i>Solutions → Import solution → Browse</i>, select <code>DKLeaveApprovalEN.zip</code> from the <code>solution</code> folder. In <b>Connection references</b> select or create a connection for <i>Leave - Microsoft Forms</i>, <i>Leave - SharePoint</i>, <i>Leave - Excel Online (Business)</i>, <i>Leave - Approvals</i> and <i>Leave - Office 365 Outlook</i>. Both flows are <b>off</b> after import.</p></div></li>
+      <li><div><h3>Set up DK_Leave_Intake_EN</h3><p>Pick your form in the trigger and in <i>Get response details</i> (<code>SELECT_FORM</code>). In <i>Create item</i> pick your site and Leave Requests, then replace the placeholders with answers from <i>Get response details</i>:</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th>Placeholder</th><th>Form question</th><th>List column</th></tr></thead>
+        <tbody>
+          <tr><td><code>QUESTION_EMPLOYEE</code></td><td>Employee</td><td><code>Employee</code>, <code>Title</code></td></tr>
+          <tr><td><code>QUESTION_TYPE</code></td><td>Type</td><td><code>LeaveType</code>, <code>Title</code></td></tr>
+          <tr><td><code>QUESTION_RANGE</code></td><td>Range</td><td><code>LeaveRange</code></td></tr>
+          <tr><td><code>QUESTION_FROM</code></td><td>From</td><td><code>StartDate</code></td></tr>
+          <tr><td><code>QUESTION_TO</code></td><td>To</td><td><code>EndDate</code></td></tr>
+          <tr><td><code>QUESTION_NOTE</code></td><td>Note</td><td><code>Note</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+</div></li>
+      <li><div><h3>Set up DK_Leave_Approval_EN</h3><p>Replace every <code>SELECT_…</code> value. Keep the action names; the expressions refer to them. The designer may clear other fields when you change a list, file or table: check them after each change and use the <a href="#mapping">field mapping</a> below if something is missing.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th>Placeholder</th><th>What to pick</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td><code>SELECT_SITE</code>, <code>SELECT_LIST_REQUESTS</code></td><td>Your site, Leave Requests</td><td>Trigger, all <i>Update item</i> actions except Balance, <i>Get items - Approved overlaps</i></td></tr>
+          <tr><td><code>SELECT_SITE</code>, <code>SELECT_LIST_BALANCES</code></td><td>Your site, Leave Balances</td><td><i>Get items - Balance</i>, <i>Update item - Balance</i></td></tr>
+          <tr><td><code>SELECT_SOURCE</code>, <code>SELECT_DRIVE</code>, <code>SELECT_FILE</code></td><td>Site, document library, workbook</td><td>All Excel actions</td></tr>
+          <tr><td><code>SELECT_TABLE_REQUESTS</code></td><td>Table Requests</td><td><i>Add a row…</i>, <i>Get a row - Working days</i>, <i>Update a row - Decision</i></td></tr>
+          <tr><td><code>SELECT_TABLE_EMPLOYEES</code></td><td>Table Employees</td><td><i>Get a row - Employee</i>, <i>List rows… - Employees</i></td></tr>
+          <tr><td><code>SELECT_SCRIPT</code></td><td>Update leave calendar comments</td><td><i>Run script - Calendar comments</i></td></tr>
+          <tr><td><code>SELECT_CALENDAR</code></td><td>Outlook calendar</td><td><i>Create event (V4)</i></td></tr>
+        </tbody>
+      </table>
+    </div>
+<p>In <i>Start and wait for an approval</i>, replace the <code>YOURTENANT</code> link with the address of your workbook. If you change the time zone, change <code>Central Europe Standard Time</code> in the expressions and the time zone in <i>Create event (V4)</i>.</p></div></li>
+      <li><div><h3>Save, test, turn on</h3><p>Save both flows; Flow checker should show 0 errors. It does <b>not</b> report a forgotten <code>SELECT_…</code> or <code>QUESTION_…</code>, so go through the tables once more. Close the workbook, turn on both flows and send a request from the form. The main flow checks the list every 5 minutes. Then try a rejected request, a half day and a request longer than the balance.</p></div></li>
+      <li><div><h3>Clean up the samples</h3><p>Rows <code>DEMO-1</code> to <code>DEMO-6</code> in the Requests sheet are examples. Delete them when you start for real, but keep at least one row until your first request is in, so the formulas stay in the table.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="s" id="mapping" style="padding-top:0">
+    <h2>Field mapping</h2>
+    <p class="intro">Only needed if the designer clears a field. Tip: copy the longer expressions to a text file before you edit an action.</p>
+    <div class="group scroll">
+      <table class="tbl">
+        <thead><tr><th>Action</th><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Add a row into a table - Requests</td><td>ID</td><td><code>concat('SP-',string(triggerOutputs()?['body/ID']))</code></td></tr>
+          <tr><td></td><td>Employee, Employee email</td><td>Employee, EmployeeEmail from the trigger</td></tr>
+          <tr><td></td><td>Start date, End date</td><td><code>formatDateTime(convertTimeZone(triggerOutputs()?['body/StartDate'],'UTC','Central Europe Standard Time'),'yyyy-MM-dd')</code> and the same with <code>EndDate</code></td></tr>
+          <tr><td></td><td>Type, Range</td><td>LeaveType Value, LeaveRange Value</td></tr>
+          <tr><td></td><td>Status</td><td><code>Waiting for approval</code></td></tr>
+          <tr><td></td><td>Comment, Source</td><td>Note, Source Value</td></tr>
+          <tr><td></td><td>Working days, Code</td><td>Leave empty, Excel calculates them</td></tr>
+          <tr><td>Get a row - Working days, Update a row - Decision</td><td>Key column <code>ID</code></td><td><code>concat('SP-',string(triggerOutputs()?['body/ID']))</code></td></tr>
+          <tr><td>Get a row - Employee</td><td>Key column <code>Name</code></td><td>Employee from the trigger</td></tr>
+          <tr><td>Update item (Leave Requests)</td><td>Id, Title, Employee</td><td>Always from the trigger</td></tr>
+          <tr><td>Update item - Working days</td><td>WorkingDays</td><td><code>float(outputs('Get_a_row_-_Working_days')?['body/Working days'])</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <h2>Troubleshooting</h2>
+    <div class="group">
+      <div class="item"><b>Get a row - Employee fails.</b><br><span class="muted">The name in the request is not in the Employees sheet. The name must be the same in the form, in Leave Balances and in Employees.</span></div>
+      <div class="item"><b>Working days are empty or the flow fails on float().</b><br><span class="muted">Excel had not calculated yet. Extend the <b>Delay</b> to 10–15 seconds.</span></div>
+      <div class="item"><b>An Excel action reports that the file is locked.</b><br><span class="muted">Someone has the workbook open in the desktop app. Close it, or open it in Excel for the web.</span></div>
+      <div class="item"><b>The balance check fails.</b><br><span class="muted">The employee has no item in Leave Balances, or <i>Entitlement</i> or <i>Used</i> is empty.</span></div>
+      <div class="item"><b>The approval email has no buttons.</b><br><span class="muted">Some mail clients show only links. Decide in Teams (Approvals app) or in Power Automate → Approvals.</span></div>
+      <div class="item"><b>A day is missing in the calendar.</b><br><span class="muted">The calendar shows 366 days from the current month and up to 30 employees. Enter another start date in <i>Show from</i>.</span></div>
+      <div class="item"><b>Run script fails or the script is not in the list.</b><br><span class="muted">The script must be saved under the account used for the Excel connection, and Office Scripts must be allowed in your organization.</span></div>
+    </div>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <div class="group pad">
+      <h3>Want a similar solution tailored to you?</h3>
+      <p class="muted" style="margin:6px 0 14px">I design and deploy Microsoft 365 automations for manufacturing and quality: request forms, audits, action plans, shift reports.</p>
+      <a class="btn" href="./#kontakt">Contact</a>
+    </div>
+  </section>
+</div></main>
+
+
+<footer><div class="wrap"><span>© 2026 Josef Kužela</span><span><a href="https://www.youtube.com/@DigitalniKvalita" target="_blank" rel="noopener">YouTube @DigitalniKvalita</a></span><span>This site uses no cookies or third-party services.</span></div></footer>
+</body>
+</html>
