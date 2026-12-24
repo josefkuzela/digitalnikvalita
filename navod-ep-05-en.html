@@ -242,7 +242,7 @@ pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5
           <tr><td><code>Status</code></td><td>Choice: <i>New, Waiting for approval, Approved, Rejected, Not enough days</i></td><td>Written by the flow</td></tr>
           <tr><td><code>Note</code></td><td>Text</td><td>Note from the employee</td></tr>
           <tr><td><code>Approver</code>, <code>ApproverComment</code></td><td>Text</td><td>Written by the flow</td></tr>
-          <tr><td><code>Source</code></td><td>Choice, including <i>Forms</i></td><td>Where the request came from</td></tr>
+          <tr><td><code>Source</code></td><td>Choice: <i>Forms, Email, Manual</i></td><td>Where the request came from</td></tr>
         </tbody>
       </table>
     </div>
@@ -253,7 +253,7 @@ pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5
         <tbody>
           <tr><td><code>Title</code></td><td>Single line of text</td><td>Employee name</td></tr>
           <tr><td><code>EmployeeEmail</code></td><td>Single line of text</td><td>Information only</td></tr>
-          <tr><td><code>Entitlement</code>, <code>Used</code></td><td>Number</td><td>Days per year, days taken (start with 0)</td></tr>
+          <tr><td><code>Entitlement</code>, <code>Used</code></td><td>Number</td><td>Days per year, days taken (enter 0, do not leave it empty)</td></tr>
           <tr><td><code>Remaining</code></td><td>Calculated, number: <code>=[Entitlement]-[Used]</code></td><td>Balance check</td></tr>
         </tbody>
       </table>
@@ -304,25 +304,48 @@ pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5
       </table>
     </div>
 </div></li>
-      <li><div><h3>Set up DK_Leave_Approval_EN</h3><p>Replace every <code>SELECT_…</code> value. Keep the field mapping and the action names; the expressions refer to them.</p>
+      <li><div><h3>Set up DK_Leave_Approval_EN</h3><p>Replace every <code>SELECT_…</code> value. Keep the action names; the expressions refer to them. The designer may clear other fields when you change a list, file or table: check them after each change and use the <a href="#mapping">field mapping</a> below if something is missing.</p>
     <div class="scroll">
       <table class="tbl">
-        <thead><tr><th>Placeholder</th><th>What to pick</th></tr></thead>
+        <thead><tr><th>Placeholder</th><th>What to pick</th><th>Where</th></tr></thead>
         <tbody>
-          <tr><td><code>SELECT_SITE</code></td><td>Your SharePoint site</td></tr>
-          <tr><td><code>SELECT_LIST_REQUESTS</code></td><td>Leave Requests</td></tr>
-          <tr><td><code>SELECT_LIST_BALANCES</code></td><td>Leave Balances</td></tr>
-          <tr><td><code>SELECT_SOURCE</code>, <code>SELECT_DRIVE</code>, <code>SELECT_FILE</code></td><td>Site, document library and the workbook</td></tr>
-          <tr><td><code>SELECT_TABLE_REQUESTS</code>, <code>SELECT_TABLE_EMPLOYEES</code></td><td>Tables Requests and Employees</td></tr>
-          <tr><td><code>SELECT_CALENDAR</code></td><td>Outlook calendar for the events</td></tr>
-          <tr><td><code>SELECT_SCRIPT</code></td><td>Update leave calendar comments</td></tr>
+          <tr><td><code>SELECT_SITE</code>, <code>SELECT_LIST_REQUESTS</code></td><td>Your site, Leave Requests</td><td>Trigger, all <i>Update item</i> actions except Balance, <i>Get items - Approved overlaps</i></td></tr>
+          <tr><td><code>SELECT_SITE</code>, <code>SELECT_LIST_BALANCES</code></td><td>Your site, Leave Balances</td><td><i>Get items - Balance</i>, <i>Update item - Balance</i></td></tr>
+          <tr><td><code>SELECT_SOURCE</code>, <code>SELECT_DRIVE</code>, <code>SELECT_FILE</code></td><td>Site, document library, workbook</td><td>All Excel actions</td></tr>
+          <tr><td><code>SELECT_TABLE_REQUESTS</code></td><td>Table Requests</td><td><i>Add a row…</i>, <i>Get a row - Working days</i>, <i>Update a row - Decision</i></td></tr>
+          <tr><td><code>SELECT_TABLE_EMPLOYEES</code></td><td>Table Employees</td><td><i>Get a row - Employee</i>, <i>List rows… - Employees</i></td></tr>
+          <tr><td><code>SELECT_SCRIPT</code></td><td>Update leave calendar comments</td><td><i>Run script - Calendar comments</i></td></tr>
+          <tr><td><code>SELECT_CALENDAR</code></td><td>Outlook calendar</td><td><i>Create event (V4)</i></td></tr>
         </tbody>
       </table>
     </div>
 <p>In <i>Start and wait for an approval</i>, replace the <code>YOURTENANT</code> link with the address of your workbook. If you change the time zone, change <code>Central Europe Standard Time</code> in the expressions and the time zone in <i>Create event (V4)</i>.</p></div></li>
-      <li><div><h3>Save, test, turn on</h3><p>Save both flows; Flow checker should show 0 errors. Close the workbook, turn on both flows and send a request from the form. Then try a rejected request, a half day and a request longer than the balance.</p></div></li>
+      <li><div><h3>Save, test, turn on</h3><p>Save both flows; Flow checker should show 0 errors. It does <b>not</b> report a forgotten <code>SELECT_…</code> or <code>QUESTION_…</code>, so go through the tables once more. Close the workbook, turn on both flows and send a request from the form. The main flow checks the list every 5 minutes. Then try a rejected request, a half day and a request longer than the balance.</p></div></li>
       <li><div><h3>Clean up the samples</h3><p>Rows <code>DEMO-1</code> to <code>DEMO-6</code> in the Requests sheet are examples. Delete them when you start for real, but keep at least one row until your first request is in, so the formulas stay in the table.</p></div></li>
     </ol>
+  </section>
+
+  <section class="s" id="mapping" style="padding-top:0">
+    <h2>Field mapping</h2>
+    <p class="intro">Only needed if the designer clears a field. Tip: copy the longer expressions to a text file before you edit an action.</p>
+    <div class="group scroll">
+      <table class="tbl">
+        <thead><tr><th>Action</th><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Add a row into a table - Requests</td><td>ID</td><td><code>concat('SP-',string(triggerOutputs()?['body/ID']))</code></td></tr>
+          <tr><td></td><td>Employee, Employee email</td><td>Employee, EmployeeEmail from the trigger</td></tr>
+          <tr><td></td><td>Start date, End date</td><td><code>formatDateTime(convertTimeZone(triggerOutputs()?['body/StartDate'],'UTC','Central Europe Standard Time'),'yyyy-MM-dd')</code> and the same with <code>EndDate</code></td></tr>
+          <tr><td></td><td>Type, Range</td><td>LeaveType Value, LeaveRange Value</td></tr>
+          <tr><td></td><td>Status</td><td><code>Waiting for approval</code></td></tr>
+          <tr><td></td><td>Comment, Source</td><td>Note, Source Value</td></tr>
+          <tr><td></td><td>Working days, Code</td><td>Leave empty, Excel calculates them</td></tr>
+          <tr><td>Get a row - Working days, Update a row - Decision</td><td>Key column <code>ID</code></td><td><code>concat('SP-',string(triggerOutputs()?['body/ID']))</code></td></tr>
+          <tr><td>Get a row - Employee</td><td>Key column <code>Name</code></td><td>Employee from the trigger</td></tr>
+          <tr><td>Update item (Leave Requests)</td><td>Id, Title, Employee</td><td>Always from the trigger</td></tr>
+          <tr><td>Update item - Working days</td><td>WorkingDays</td><td><code>float(outputs('Get_a_row_-_Working_days')?['body/Working days'])</code></td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section class="s" style="padding-top:0">
