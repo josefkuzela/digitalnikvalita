@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide: Mandatory Training Reminders from Excel – Power Automate | DigitálníKvalita</title>
+<meta name="description" content="Automatic reminders for mandatory training from one Excel table: 30 days, 7 days and the last day, then once a week, plus a Monday summary for managers. Step-by-step guide with a free download. Episode 09.">
+<meta name="theme-color" content="#F2F2F7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230071E3'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* Světlý design podle zásad iOS: velký titulek, seskupené seznamy na šedém podkladu,
+   přepínače, jemné dělicí čáry. Bez externích fontů a skriptů. */
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --ink:#1C1C1E; --muted:#6C6C70; --sep:#E5E5EA; --fill:#E9E9EE;
+  --blue:#0071E3; --link:#0066CC; --green:#34C759; --ok:#1E7A3A; --nok:#D70015;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1.0625rem;line-height:1.47;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:2px}
+.wrap{max-width:1040px;margin-inline:auto;padding-inline:20px}
+
+/* navigační lišta */
+.bar{position:sticky;top:0;z-index:10;background:rgba(242,242,247,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--sep)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;min-height:56px;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:1.0625rem;letter-spacing:-.01em}
+.brand:hover{text-decoration:none}
+.mark{width:28px;height:28px;border-radius:7px;background:var(--blue);display:grid;place-items:center}
+.mark svg{width:16px;height:16px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;font-size:.9375rem}
+nav a{color:var(--muted)}
+nav a:hover{color:var(--ink);text-decoration:none}
+.lang{display:flex;background:var(--fill);border-radius:8px;padding:2px}
+.lang button{font:inherit;font-size:.8125rem;font-weight:500;min-height:28px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
+@media (max-width:640px){nav a{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px 56px;align-items:center;padding-block:clamp(36px,7vw,88px) clamp(40px,7vw,80px)}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{margin:0 0 12px;font-size:.9375rem;font-weight:600;color:var(--blue)}
+h1{margin:0 0 18px;font-size:clamp(2.5rem,7.4vw,4rem);line-height:1.05;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+.lead{margin:0 0 10px;font-size:1.25rem;line-height:1.4;max-width:30em}
+.sub{margin:0 0 28px;color:var(--muted);max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-size:1.0625rem;font-weight:600;cursor:pointer}
+.btn:hover{text-decoration:none;filter:brightness(1.06)}
+.btn.tint{background:rgba(0,113,227,.1);color:var(--link)}
+
+/* seskupený seznam (iOS grouped list) */
+.group{background:var(--card);border-radius:16px;overflow:hidden;min-width:0}
+.group-title{margin:0 16px 8px;font-size:.8125rem;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.item{padding:16px 20px;position:relative}
+.item+.item::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+
+/* demo */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 16px 12px 20px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.lbl{font-size:1rem;line-height:1.35}
+.state{display:block;margin-top:2px;font-size:.8125rem;font-weight:500}
+.state.ok{color:var(--ok)}
+.state.nok{color:var(--nok)}
+.switch{position:relative;width:51px;height:31px;padding:0;border:0;border-radius:999px;background:#D1D1D6;cursor:pointer;transition:background .2s;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.switch[aria-checked="true"]{background:var(--green)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.score{padding:16px 20px 18px;display:grid;gap:10px;position:relative}
+.score::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.score-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.score-lbl{font-size:.9375rem;color:var(--muted)}
+.score-num{font-size:2.25rem;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:999px;background:var(--fill);overflow:hidden}
+.meter span{display:block;height:100%;border-radius:999px;background:var(--green);transition:width .25s}
+.plan{padding:14px 20px 16px;position:relative;font-size:.9375rem}
+.plan::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.plan h3{margin:0 0 8px;font-size:.8125rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.plan li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--nok);margin-top:7px}
+.plan .none{color:var(--ok)}
+.note{margin:10px 16px 0;font-size:.8125rem;color:var(--muted)}
+
+/* sekce */
+section.s{padding-block:clamp(36px,6vw,72px)}
+h2{margin:0 0 8px;font-size:clamp(1.75rem,4.4vw,2.5rem);line-height:1.1;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+.intro{margin:0 0 28px;color:var(--muted);max-width:40em}
+h3{margin:0 0 4px;font-size:1.1875rem;line-height:1.25;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{padding:3px 10px;border-radius:999px;background:var(--fill);font-size:.8125rem;color:var(--muted)}
+
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.area{background:var(--card);border-radius:16px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
+.tile{width:44px;height:44px;border-radius:10px;display:grid;place-items:center}
+.tile svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t1{background:#007AFF}.t2{background:#34C759}.t3{background:#FF9500}.t4{background:#AF52DE}
+.area p{color:var(--muted)}
+
+.case{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 24px;padding:22px 24px}
+.tag{font-size:.8125rem;font-weight:600;color:var(--blue);padding-top:4px}
+.case p{color:var(--muted);max-width:40em}
+@media (max-width:640px){.case{grid-template-columns:minmax(0,1fr)}.tag{padding-top:0}}
+
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{counter-increment:st;display:grid;grid-template-columns:32px minmax(0,1fr);gap:16px;padding:18px 24px;position:relative}
+.steps li+li::before{content:"";position:absolute;top:0;left:72px;right:0;height:1px;background:var(--sep)}
+.steps li::after{content:counter(st);position:absolute;left:24px;top:20px;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:.9375rem;font-weight:600}
+.steps li>div{grid-column:2}
+.steps p{color:var(--muted);max-width:40em}
+
+.about{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px 48px;align-items:start}
+@media (max-width:820px){.about{grid-template-columns:minmax(0,1fr)}}
+.about .txt p{margin-bottom:14px;max-width:34em}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 16px;padding:14px 20px;position:relative}
+.kv+.kv::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.kv dt{color:var(--muted);font-size:.9375rem}
+.kv dd{margin:0}
+dl{margin:0}
+@media (max-width:480px){.kv{grid-template-columns:minmax(0,1fr)}}
+
+.contact{padding:28px 24px;display:grid;gap:14px;justify-items:start}
+.mail{font-size:clamp(1.25rem,4.8vw,2rem);font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.mail a{color:var(--blue)}
+.contact-note{color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+
+footer{padding-block:20px 48px;font-size:.8125rem;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}
+
+/* demo žádanky */
+.back{font-size:.9375rem}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.steps3 li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--fill);color:var(--muted);font-size:.875rem;font-weight:500}
+.steps3 li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--muted);font-size:.8125rem;flex:none}
+.steps3 li.on{background:var(--blue);color:#fff}
+.steps3 li.on b{color:var(--blue)}
+.steps3 li.done{background:rgba(52,199,89,.16);color:var(--ok)}
+.steps3 li.done b{background:var(--green);color:#fff}
+@media (max-width:560px){.steps3 li{flex-direction:column;gap:4px;font-size:.75rem;padding:8px 4px;text-align:center}}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+.field{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:8px 12px;padding:10px 20px;position:relative}
+.field+.field::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.field label{font-size:1rem}
+.field select,.field input,.field textarea{font:inherit;font-size:1rem;width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--sep);border-radius:10px;background:var(--bg);color:var(--ink)}
+.field textarea{resize:vertical;min-height:64px}
+.info{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;position:relative;font-size:.9375rem;color:var(--muted)}
+.info::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.info b{color:var(--ink);font-variant-numeric:tabular-nums}
+.warn{color:var(--nok)}
+.pad{padding:16px 20px}
+.btn[disabled]{opacity:.45;cursor:default;filter:none}
+.btn.red{background:rgba(215,0,21,.1);color:var(--nok)}
+.btn.green{background:var(--green);color:#fff}
+.mail-card{padding:0}
+.mail-h{padding:14px 20px;font-size:.875rem;color:var(--muted);display:grid;gap:2px}
+.mail-h b{color:var(--ink);font-weight:600}
+.mail-b{padding:6px 20px 16px;position:relative}
+.mail-b::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--sep)}
+.mail-b p{margin:10px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:.875rem}
+.tbl th{font-weight:600;text-align:left;padding:10px 12px;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.02em;border-bottom:1px solid var(--sep)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--sep);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.new td{background:rgba(0,113,227,.07)}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600}
+.pill.ok{background:rgba(52,199,89,.16);color:var(--ok)}
+.pill.no{background:rgba(215,0,21,.1);color:var(--nok)}
+.pill.wait{background:var(--fill);color:var(--muted)}
+.hint{margin:12px 16px 0;font-size:.8125rem;color:var(--muted)}
+.empty{padding:28px 20px;color:var(--muted);text-align:center}
+
+code{font-family:var(--mono);font-size:.875em;background:var(--fill);padding:1px 6px;border-radius:6px}
+pre.code{font-family:var(--mono);font-size:.8125rem;background:#1C1C1E;color:#E5E5EA;padding:14px 16px;border-radius:12px;overflow-x:auto;margin:10px 0}
+.steps .tbl{margin:10px 0;background:var(--bg);border-radius:10px}
+.steps p{margin:8px 0}
+.muted{color:var(--muted)}
+.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+
+/* vyzva k odberu */
+.subbox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:20px 24px}
+.subbox>div{flex:1 1 300px}
+.subbox p{color:var(--muted);max-width:36em}
+.steps code,.steps b,.item b{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="brand" href="./" aria-label="DigitálníKvalita"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>DigitálníKvalita</span></a>
+  <nav aria-label="Navigation">
+    <a class="back" href="./#ukazky" style="display:inline">‹ Back to demos</a>
+  </nav>
+</div></div>
+
+<main><div class="wrap">
+  <section class="s" style="padding-top:clamp(28px,5vw,56px)">
+    <p class="eyebrow">Guide · Episode 09 · Power Automate + Excel</p>
+    <h1 style="font-size:clamp(2rem,5.6vw,3.25rem)">Mandatory Training Reminders from Excel</h1>
+    <p class="intro" style="max-width:40em">One Excel table, two flows. Every employee gets an email <b>30 days</b> before a training expires, then <b>7 days</b> before, on the <b>last day</b>, and once a week after that. Every Monday each manager gets one summary of everything <b>overdue</b> in the team, including people with no date yet.</p>
+    <div class="cta">
+      <a class="btn" href="downloads/DK-ep09-training-reminders-EN.zip" download>Free download (ZIP, 21 kB)</a>
+      <a class="btn tint" href="https://youtu.be/TGpE4GU-_6Q" target="_blank" rel="noopener">Watch on YouTube</a>
+      <a class="btn tint" href="navod-ep-08-en.html">Episode 08</a>
+    </div>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <div class="group subbox">
+      <div><h3>Free download, no sign-up</h3><p>If you find it useful and want more step-by-step builds for manufacturing and quality, subscribe to the channel.</p></div>
+      <a class="btn" href="https://www.youtube.com/@DigitalniKvalita?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>
+    </div>
+  </section>
+  <section class="s" style="padding-top:0">
+<p class="group-title">What you need</p><div class="group"><div class="item">A <b>SharePoint</b> document library for the workbook.</div>
+<div class="item"><b>Power Automate</b> with standard connectors: Excel Online (Business) and Office 365 Outlook.</div>
+<div class="item"><b>Excel</b> on the web, or Excel 2019 or newer.</div></div><p class="note">This is a demo with fictional data. If you are not sure about licences, ask your Microsoft partner before you start.</p>
+  </section>
+  <section class="s" style="padding-top:0">
+<p class="group-title">What is in the package</p><div class="group"><div class="item"><b>Training_Register_Template_EN.xlsx</b><br><span class="muted">The register with three sample rows and an overview sheet.</span></div>
+<div class="item"><b>solution/DKTrainingRemindersEN.zip</b><br><span class="muted">Two flows. Import this file as it is, do not unzip it.</span></div>
+<div class="item"><b>README.txt</b><br><span class="muted">The setup steps in short.</span></div></div><p class="group-title" style="margin-top:28px">The two flows</p><div class="group scroll"><table class="tbl"><thead><tr><th>Flow</th><th>Starts</th><th>What it does</th></tr></thead><tbody><tr><td>DK_Training_Reminders_EN</td><td>Monday to Friday, 6:00</td><td>Sends one email per employee and writes to Excel what it sent</td></tr><tr><td>DK_Training_Manager_Summary_EN</td><td>Monday, 7:00</td><td>Sends one email per manager. It only reads the workbook</td></tr></tbody></table></div>
+  </section>
+  <section class="s" style="padding-top:0">
+<h2>Set up the package</h2><ol class="steps group"><li><div><h3>Upload the workbook</h3><p>Unzip the package and upload <code>Training_Register_Template_EN.xlsx</code> to a SharePoint document library. You can rename the file, but not the table <b>Training</b>, its columns or the sheet <b>Overview</b>.</p></div></li>
+<li><div><h3>Use your own address first</h3><p>In the sheet Training, replace <b>all</b> <code>example.com</code> addresses in Email and Manager email with your own. Every test message then comes to you.</p></div></li>
+<li><div><h3>Import the solution</h3><p><i>Power Automate → Solutions → Import solution</i> and pick <code>solution/DKTrainingRemindersEN.zip</code>. Choose your connections. Both flows are <b>off</b> after the import.</p></div></li>
+<li><div><h3>Turn off the new designer</h3><p>Open each flow and switch <b>New designer</b> off (top right) before you edit. We tested the setup in the classic designer.</p></div></li>
+<li><div><h3>Replace the placeholders</h3><p>Go through the table below, from top to bottom in each action. Clear the <code>SELECT_…</code> value with the X first, then the menu opens. Save the flow.</p><p><i>Update a row</i> shows a red error and no columns until you pick the table. Then the columns come back filled in.</p></div></li></ol><p class="group-title" style="margin-top:28px">Placeholders in the flows</p><div class="group scroll"><table class="tbl"><thead><tr><th>Placeholder</th><th>Your value</th><th>Where</th></tr></thead><tbody><tr><td>SELECT_SITE</td><td>Your site (field Location)</td><td>List rows in both flows, Update a row in the first flow</td></tr><tr><td>SELECT_LIBRARY</td><td>Your document library</td><td>The same actions</td></tr><tr><td>SELECT_FILE</td><td>The Excel file</td><td>The same actions</td></tr><tr><td>SELECT_TABLE</td><td>Training</td><td>The same actions</td></tr><tr><td>SELECT_HR_EMAIL</td><td>The HR contact</td><td>Text of the email in both flows, twice in each</td></tr><tr><td>SELECT_COMPANY</td><td>Your company name</td><td>Text of the email in both flows</td></tr></tbody></table></div>
+  </section>
+  <section class="s" style="padding-top:0">
+<h2>First test</h2><ol class="steps group"><li><div><h3>Run the reminders</h3><p>Turn on <b>DK_Training_Reminders_EN</b> and run it by hand. You get <b>one</b> email with two trainings, Fire safety and First aid, because both rows now have the same address. The last three columns of these rows are filled in Excel.</p></div></li>
+<li><div><h3>Run it again</h3><p>Wait a minute and run it once more. No email comes, the flow remembers what it sent.</p></div></li>
+<li><div><h3>Run the summary</h3><p>Turn on <b>DK_Training_Manager_Summary_EN</b> and run it. You get one email with Daniel and Mia. Emma is listed too if her date has already passed.</p></div></li>
+<li><div><h3>Enter a new date</h3><p>Type today’s date in <b>Completed on</b> for Daniel. The expiry date moves, and Daniel disappears from the next summary. There is nothing to reset.</p></div></li></ol>
+  </section>
+  <section class="s" style="padding-top:0">
+<h2>The workbook</h2><div class="group scroll"><table class="tbl"><thead><tr><th>Column</th><th>Filled in by</th><th>Note</th></tr></thead><tbody><tr><td>ID</td><td>HR</td><td>Every row needs its own, for example TR-001. If two rows have the same ID, Excel updates only the first one and shows no error</td></tr><tr><td>Employee, Email, Manager email, Training</td><td>HR</td><td>One row is one person and one training</td></tr><tr><td>Completed on</td><td>HR</td><td>Empty means the person has not done the training yet</td></tr><tr><td>Valid for</td><td>Formula</td><td>Months. It comes from the sheet Overview, row 2</td></tr><tr><td>Expires on</td><td>Formula</td><td>Completed on + Valid for</td></tr><tr><td>Last level, Sent for expiry, Last sent on</td><td>Flow</td><td>The memory of the flow. Do not edit these columns</td></tr></tbody></table></div><pre class="code">=IF([@[Completed on]]="","",EDATE([@[Completed on]],[@[Valid for]]))</pre><p class="group-title" style="margin-top:28px">Sheet Overview</p><div class="group"><div class="item"><b>People in rows, trainings in columns.</b><br><span class="muted">The list of people fills itself in, up to 100 people. Red is overdue, amber is 30 days or less.</span></div>
+<div class="item"><b>Set the validity in row 2.</b><br><span class="muted">A change moves the expiry date of everybody with this training.</span></div>
+<div class="item"><b>Add a new training here first.</b><br><span class="muted">Copy the last three columns to the next free columns, then change the name and the months. The name must be the same in both sheets. Only then add rows with this training.</span></div>
+<div class="item"><b>Look at cell A2.</b><br><span class="muted">It says “all shown”, or how many entries are missing in the overview.</span></div></div>
+  </section>
+  <section class="s" style="padding-top:0">
+<h2>Flow 1: reminders for employees</h2><ol class="steps group"><li><div><h3>Recurrence</h3><p>Every week, Monday to Friday at 6:00. Set your time zone.</p></div></li>
+<li><div><h3>Read the table</h3><p><i>List rows present in a table</i>. In the advanced options set <b>DateTime Format</b> to <b>ISO 8601</b>, otherwise a date can arrive as a plain number. In the settings turn on <b>Pagination</b> with the threshold 5000. Without it you get only 256 rows.</p></div></li>
+<li><div><h3>Today</h3><p><i>Compose</i> with the date only, in your time zone:</p><pre class="code">convertTimeZone(utcNow(),'UTC','Central Europe Standard Time','yyyy-MM-dd')</pre></div></li>
+<li><div><h3>Keep the rows with a date</h3><p><i>Filter array</i>. A row without a date would stop the calculation. The second flow reports these people.</p><pre class="code">@not(empty(item()?['Expires on']))</pre></div></li>
+<li><div><h3>Days left</h3><p><i>Select</i> takes the columns you need, writes the email in small letters without spaces, and adds the days left:</p><pre class="code">div(sub(ticks(formatDateTime(item()?['Expires on'],'yyyy-MM-dd')),
+  ticks(outputs('Compose_-_Today'))),864000000000)</pre></div></li>
+<li><div><h3>Level</h3><p>Do not ask for “exactly 30 days”. If that day is a Saturday, or one run fails, the reminder is never sent. A second <i>Select</i> asks for a level instead:</p><pre class="code">if(less(int(item()?['Days left']),0),'Overdue',
+  if(equals(int(item()?['Days left']),0),'0',
+  if(lessOrEquals(int(item()?['Days left']),7),'7',
+  if(lessOrEquals(int(item()?['Days left']),30),'30',''))))</pre></div></li>
+<li><div><h3>What is due today</h3><p><i>Filter array</i>, advanced mode. A row stays if the level has changed, or the expiry date has changed, or the training is overdue and the last reminder is at least 7 days old.</p><pre class="code">@and(not(empty(item()?['Level'])),
+  or(not(equals(item()?['Level'],item()?['Last level'])),
+     not(equals(item()?['Expires'],item()?['Sent for expiry'])),
+     and(equals(item()?['Level'],'Overdue'),
+         lessOrEquals(item()?['Last sent on'],
+           addDays(outputs('Compose_-_Today'),-7,'yyyy-MM-dd')))))</pre></div></li>
+<li><div><h3>One email per person</h3><p>A <i>Select</i> in text mode keeps only the addresses. <code>union</code> removes the duplicates:</p><pre class="code">union(body('Select_-_Emails'),body('Select_-_Emails'))</pre></div></li>
+<li><div><h3>Send the email</h3><p><i>Apply to each</i> with concurrency 1. Inside: <i>Filter array</i> for the rows of this person, <i>Create HTML table</i>, <i>Send an email (V2)</i>.</p><pre class="code">@equals(item()?['Email'],items('Apply_to_each_-_Person'))</pre></div></li>
+<li><div><h3>Then update Excel</h3><p>After the email, a second <i>Apply to each</i> with <i>Update a row</i>, key column <b>ID</b>. It writes the level, the expiry date and today’s date.</p><p>The order matters. If Excel cannot be updated, the person gets the same reminder again tomorrow. The other way round, the register would say “sent” and nobody would get anything.</p></div></li></ol>
+  </section>
+  <section class="s" style="padding-top:0">
+<h2>Flow 2: Monday summary for managers</h2><ol class="steps group"><li><div><h3>Start and read</h3><p>Recurrence every Monday at 7:00, then the same <i>List rows</i> and <i>Compose</i> as in the first flow.</p></div></li>
+<li><div><h3>Overdue or no date</h3><p><i>Filter array</i> keeps the rows where the date has passed or is missing. A new employee who has never done the training has no expiry date, so the first flow would never write to that person.</p><pre class="code">@or(empty(coalesce(item()?['Expires on'],'')),
+  less(coalesce(item()?['Expires on'],''),outputs('Compose_-_Today')))</pre></div></li>
+<li><div><h3>One email per manager</h3><p>The same pattern again: <code>union</code> for the managers, then one table and one email for each. If a team has nothing to report, its manager gets no email.</p></div></li></ol>
+  </section>
+  <section class="s" style="padding-top:0">
+<h2>Before real use</h2><div class="group"><div class="item"><b>Clean up the old rows.</b><br><span class="muted">On the first morning the flow sends a reminder for every expired training in the table.</span></div>
+<div class="item"><b>Protect the personal data.</b><br><span class="muted">Share the file only with the people who maintain it, and keep medical results out of it. The managers do not need access, they get the summary by email. The account of the flow connection needs edit access.</span></div>
+<div class="item"><b>Check the time zone.</b><br><span class="muted">It is Central Europe. In each flow it is set in the Recurrence and in <i>Compose - Today</i>.</span></div>
+<div class="item"><b>Do not edit the file while the flow is writing.</b><br><span class="muted">Microsoft does not support editing it by hand at the same time. That is why the flow runs at 6:00.</span></div></div>
+  </section>
+  <section class="s" style="padding-top:0">
+<h2>Troubleshooting</h2><div class="group"><div class="item"><b>Update a row shows a red error and no columns.</b><br><span class="muted">Pick the site, the library, the file and the table. The columns come back.</span></div>
+<div class="item"><b>The run failed, but some emails were sent.</b><br><span class="muted">Look for a red cell in Email or Manager email. An empty or wrong address stops only that one email, and the run ends as Failed.</span></div>
+<div class="item"><b>The same reminder came again the next day.</b><br><span class="muted">The email was sent, but the row was not updated. Check that the file was not locked and that the ID is not used twice.</span></div>
+<div class="item"><b>Valid for shows a red 0.</b><br><span class="muted">The training is not in Overview, or the name is different there. Fix it before the next run, because the expiry date is wrong.</span></div>
+<div class="item"><b>Part of the register is missing.</b><br><span class="muted">Pagination is off in <i>List rows present in a table</i>.</span></div>
+<div class="item"><b>A person got no reminder at all.</b><br><span class="muted">Is <b>Completed on</b> empty? Then only the manager is told, on Monday.</span></div></div><p class="note">We tested the package by importing it into a second solution and running both flows there. The workbook was tested in Excel on the web, not in the desktop app.</p>
+  </section>
+  <section class="s" style="padding-top:0">
+    <div class="group subbox">
+      <div><h3>More builds like this one</h3><p>New episodes cover forms, reports, approvals and monitors for manufacturing and quality. Subscribe if you want to follow along.</p></div>
+      <a class="btn" href="https://www.youtube.com/@DigitalniKvalita?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>
+    </div>
+  </section>
+  <section class="s" style="padding-top:0">
+    <div class="group pad">
+      <h3>Want a similar solution tailored to you?</h3>
+      <p class="muted" style="margin:6px 0 14px">I design and deploy Microsoft 365 automations for manufacturing and quality: request forms, audits, action plans, shift reports.</p>
+      <a class="btn" href="./#kontakt">Contact</a>
+    </div>
+  </section>
+</div></main>
+
+<footer><div class="wrap"><span>© 2026 Josef Kužela</span><span><a href="https://www.youtube.com/@DigitalniKvalita" target="_blank" rel="noopener">YouTube @DigitalniKvalita</a></span><span>This site uses no cookies or third-party services.</span></div></footer>
+</body>
+</html>
